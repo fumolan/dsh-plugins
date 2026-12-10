@@ -267,6 +267,11 @@ window.__ModuleLoader__.load({
 .v87fx-domain-count.is-empty { color: var(--dsw-alias-state-warn-primary); border-color: currentColor; }
 .v87fx-libhint { margin: 8px 0 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
 .v87fx-libhint.is-error { color: var(--dsw-alias-state-warn-primary); }
+.v87fx-quickrow { margin: 12px 0 2px; }
+.v87fx-random-btn { flex: none; cursor: pointer; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px dashed var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600; font-family: inherit; }
+.v87fx-random-btn:hover:not(:disabled) { border-style: solid; border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-brand-primary); }
+.v87fx-random-btn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+.v87fx-random-btn:disabled { opacity: 0.5; cursor: default; }
 .v87fx-custom { flex: 1 1 240px; min-width: 0; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font-size: 13px; font-family: inherit; box-sizing: border-box; }
 .v87fx-custom:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
 .v87fx-custom-btn { flex: none; border: none; cursor: pointer; height: 32px; padding: 0 14px; border-radius: 8px; background: var(--dsw-alias-brand-primary); color: var(--dsw-alias-bg-base); font-size: 13px; font-weight: 600; font-family: inherit; }
@@ -821,6 +826,19 @@ window.__ModuleLoader__.load({
                 );
               }),
             ),
+            // 「随机挑一个」和「自己出题」是最高频的两个入口：放在领域选择
+            // 正下方、主题卡片之前，打开分区不用滚动就能点到。
+            h('div', { className: 'v87fx-genrow v87fx-quickrow' },
+              h('button', { className: 'v87fx-random-btn', type: 'button', onClick: runRandom, disabled: busy }, t('topicRandom')),
+              h('span', { className: 'v87fx-recipe-blurb', style: { flex: 'none' } }, t('customLabel')),
+              h('input', {
+                className: 'v87fx-custom', type: 'text', value: customText,
+                placeholder: t('customPlaceholder'),
+                onChange: (e) => setCustomText(e.target.value),
+                onKeyDown: (e) => { if (e.key === 'Enter') runCustom(); },
+              }),
+              h('button', { className: 'v87fx-custom-btn', type: 'button', onClick: runCustom, disabled: busy }, t('customGen')),
+            ),
             h('p', { className: 'v87fx-libhint' + (offline ? ' is-error' : '') },
               offline
                 ? t('libOffline')
@@ -842,19 +860,6 @@ window.__ModuleLoader__.load({
                 ),
                 h('span', { className: 'v87fx-recipe-blurb' }, topic.idea),
               )),
-            ),
-            h('div', { className: 'v87fx-genrow' },
-              h('button', { className: 'v87fx-help-toggle', type: 'button', onClick: runRandom, disabled: busy }, t('topicRandom')),
-            ),
-            h('div', { className: 'v87fx-genrow' },
-              h('span', { className: 'v87fx-recipe-blurb' }, t('customLabel')),
-              h('input', {
-                className: 'v87fx-custom', type: 'text', value: customText,
-                placeholder: t('customPlaceholder'),
-                onChange: (e) => setCustomText(e.target.value),
-                onKeyDown: (e) => { if (e.key === 'Enter') runCustom(); },
-              }),
-              h('button', { className: 'v87fx-custom-btn', type: 'button', onClick: runCustom, disabled: busy }, t('customGen')),
             ),
             status ? h('p', { className: 'v87fx-status' + (status.ok === false ? ' is-error' : '') }, status.text) : null,
           ),
