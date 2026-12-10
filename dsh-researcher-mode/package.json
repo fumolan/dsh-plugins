@@ -1,0 +1,28 @@
+{
+  "name": "@local/researcher-mode",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Researcher mode: a deep-research agent preset with a parallel multi-angle search tool and an exploratory persona.",
+  "exports": {
+    ".": "./researcher-tools.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "researcher-tools.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "docs"
+  ],
+  "engines": {
+    "dsh": "^0.2.3-alpha.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

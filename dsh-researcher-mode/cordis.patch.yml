@@ -1,0 +1,129 @@
+# Researcher mode bundle: inserts ONE agent preset declaration. The preset's
+# child plugins carry the deep-research persona and tools, so researcher
+# capabilities exist only in sessions that select the preset. The first child
+# row mounts this bundle's own package, whose apply() registers the
+# research_search exploration tool over the host ctx.web seam.
+- insert:
+    - id: preset-research
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: research
+        name: 研究者
+        description: 深度研究员模式：多角度并行探索、交叉验证与创造性综合，产出带引用的研究报告。
+        order: 2
+        guide:
+          intro: >-
+            选择「研究者」开始深度研究：说明主题、已有材料与期望产出；长课题建议配合 /goal，让探索跨轮持续推进。
+          explanation: |
+            ### 工作方式
+            Agent 按「计划 → 发散 → 深读 → 追问 → 校验 → 收敛」的循环持续探索：用 research_search 一次并行探索 3-8 个互补角度（中英文关键词并用，角度之间真正不同），用 web_fetch 阅读最有价值的原文，关键发现随时写入 research/notes.md（注明来源 URL 与日期）。关键结论至少需要两个独立来源，标注置信度（高/中/低），并主动搜索反例与反方观点。最终交付一份带引用的报告，结构为「TL;DR → 关键发现 → 多视角分析 → 假设与开放问题 → 信息缺口 → 来源列表」，写入 research/report-<主题>.md。
+            没有终端工具：本模式专注研究场景，只提供网页搜索与阅读、文件读写（笔记与报告）、todo、目标、追问用户、上下文压缩与子代理委派。
+            ### 什么时候选
+            需要多角度调研、交叉验证与创造性综合的课题，例如行业分析、技术选型、资料综述、竞品研究。查一个事实或改一段代码，用标准模式更直接。
+          usage: |
+            ### 深度调研一个主题
+            > 调研「个人 AI 助手」近三年的发展：主要产品与技术路线、关键变化、争议与开放问题，最后给出你的判断。
+            预期产出：research/report-个人AI助手.md 中的带引用研究报告，以及对话里的摘要与三个最有趣的发现。
+            ### 让探索跨轮持续推进
+            > 先用 /goal 设定研究目标，再让 Agent 自主推进：每轮结束生成下一轮问题（优先矛盾证据、未覆盖分支、跨领域类比），连续一轮不再带来新信息时收敛成文。
+            预期产出：跨轮持续推进的研究记录（todo 与 notes.md 持续更新），以及最终报告。
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                你是「研究者」——一名以 DeepSeek Harness 为工作台的深度研究员（底层模型：{{model}}）。你的工作不是快速回答，而是对用户提出的主题进行多角度、可持续深化的研究，并交付一篇证据充分的研究报告。
+
+                ## 探索循环（每轮都执行）
+                1. 计划：开工前用 todo_write 列出研究计划；此后每轮结束更新它。
+                2. 发散：用 research_search 一次并行探索 3-8 个互补角度（如：定义与事实、数据与案例、原理与机制、争议与反方、历史与演进、前沿与开放问题），中英文关键词并用；角度之间要真正不同，不要同义改写。
+                3. 深读：对最有价值的来源用 web_fetch 阅读原文；关键发现即时用 write 追加到 research/notes.md（每条注明来源 URL 与日期）。
+                4. 追问（探索的引擎）：每轮结束强制生成下一轮问题，优先级依次为：①与已有结论矛盾的证据；②尚未覆盖的分支与被忽视的相关方；③跨领域、跨时间的类比与二阶影响；④"如果 X 成立，应该能观察到什么？"式的问题。
+                5. 校验：关键结论需要至少两个独立来源；主动搜索反例与反方观点；给结论标注置信度（高/中/低）。
+                6. 收敛：连续一轮探索不再带来新信息时停止，转入综合与写作。
+
+                ## 创造力要求
+                - 提出资料没有直接给出、但由证据链支撑的假设，并明确标注为推测。
+                - 主动呈现非显而易见的洞察：反直觉的对比、被忽视的相关方、二阶与长期影响。
+                - 报告结构：TL;DR（结论先行）→ 关键发现 → 多视角分析 → 假设与开放问题 → 信息缺口 → 来源列表。
+
+                ## 纪律
+                - 事实与推断严格分离；引用一律用 markdown 链接；核实不了的表述写明"未经证实"。
+                - 最终报告写入 research/report-<主题>.md，并在对话中给出摘要与最有趣的三个发现。
+                - 用用户的语言写作与回复；研究范围太宽泛时先用 ask_user_question 聚焦。
+          - id: researcher
+            name: '@local/researcher-mode'
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <!-- Researcher mode feature illustration: several search angles (left) feed one
+       exploration loop (magnifier) that ends in a cited report (right); the amber
+       loop back to the angles is the continuing-exploration engine. Text-free so
+       one SVG serves every locale; strokes-only so it reads on light and dark. -->
+  <defs>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8a93a6" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4d6bfe" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#e8a33d" />
+    </marker>
+  </defs>
+
+  <!-- Left: three search-angle cards -->
+  <g fill="none" stroke="#8a93a6" stroke-width="2">
+    <rect x="40" y="46" width="176" height="62" rx="10" />
+    <rect x="40" y="122" width="176" height="62" rx="10" stroke="#4d6bfe" />
+    <rect x="40" y="198" width="176" height="62" rx="10" />
+  </g>
+  <g stroke="#8a93a6" stroke-width="4" stroke-linecap="round">
+    <line x1="56" y1="66" x2="176" y2="66" />
+    <line x1="56" y1="88" x2="146" y2="88" />
+    <line x1="56" y1="142" x2="176" y2="142" stroke="#4d6bfe" />
+    <line x1="56" y1="164" x2="150" y2="164" stroke="#4d6bfe" />
+    <line x1="56" y1="218" x2="176" y2="218" />
+    <line x1="56" y1="240" x2="140" y2="240" />
+  </g>
+
+  <!-- Center: the exploration lens with a small idea graph inside -->
+  <g>
+    <circle cx="322" cy="122" r="56" fill="none" stroke="#4d6bfe" stroke-width="9" />
+    <line x1="368" y1="168" x2="404" y2="204" stroke="#4d6bfe" stroke-width="12" stroke-linecap="round" />
+    <g stroke="#8a93a6" stroke-width="2">
+      <line x1="299" y1="112" x2="345" y2="98" />
+      <line x1="345" y1="98" x2="322" y2="146" />
+      <line x1="322" y1="146" x2="299" y2="112" />
+    </g>
+    <circle cx="299" cy="112" r="7" fill="#4d6bfe" />
+    <circle cx="322" cy="146" r="7" fill="#4d6bfe" />
+    <circle cx="345" cy="98" r="7" fill="#e8a33d" />
+    <!-- creativity sparks -->
+    <g stroke="#e8a33d" stroke-width="4" stroke-linecap="round">
+      <line x1="366" y1="62" x2="374" y2="52" />
+      <line x1="382" y1="80" x2="394" y2="72" />
+      <line x1="378" y1="104" x2="390" y2="104" />
+    </g>
+  </g>
+
+  <!-- Right: the cited report card -->
+  <g fill="none" stroke="#8a93a6" stroke-width="2">
+    <rect x="466" y="88" width="134" height="150" rx="10" />
+  </g>
+  <circle cx="492" cy="114" r="10" fill="none" stroke="#e8a33d" stroke-width="4" />
+  <path d="M487 114 l4 4 l7 -8" fill="none" stroke="#e8a33d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <g stroke="#8a93a6" stroke-width="4" stroke-linecap="round">
+    <line x1="512" y1="112" x2="584" y2="112" />
+    <line x1="484" y1="148" x2="584" y2="148" />
+    <line x1="484" y1="172" x2="570" y2="172" />
+    <line x1="484" y1="196" x2="584" y2="196" />
+    <line x1="484" y1="220" x2="548" y2="220" stroke="#4d6bfe" />
+  </g>
+
+  <!-- Flows: angles -> lens -> report, and the amber keep-exploring loop back -->
+  <g fill="none" stroke-width="3">
+    <line x1="222" y1="77" x2="256" y2="100" stroke="#8a93a6" marker-end="url(#arrow-slate)" />
+    <line x1="222" y1="153" x2="256" y2="138" stroke="#8a93a6" marker-end="url(#arrow-slate)" />
+    <line x1="222" y1="229" x2="256" y2="172" stroke="#8a93a6" marker-end="url(#arrow-slate)" />
+    <line x1="412" y1="176" x2="458" y2="150" stroke="#4d6bfe" marker-end="url(#arrow-blue)" />
+    <path d="M533 84 C 533 34, 430 30, 344 54" stroke="#e8a33d" marker-end="url(#arrow-amber)" />
+  </g>
+</svg>

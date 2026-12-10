@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Researcher mode",
+    "description": "Adds a Researcher agent preset for deep research: an exploratory persona, a research_search tool that runs several search angles in parallel with results grouped per angle, workspace notes and cited reports, and optional subagent delegation for parallel deep-dives. Start a new session and pick the Researcher (研究者) preset in the preset selector, then describe what to investigate.",
+    "detail": "docs/DETAIL.md"
+  }
+}
