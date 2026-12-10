@@ -82536,31 +82536,48 @@ var CSS2 = `@font-face{font-family:'Inter';font-style:normal;font-weight:100 900
 .iwb-settings-field-control :is(input[type="text"], input[type="number"], select):hover { border-color: var(--dsw-alias-border-l5, var(--iwb-muted)); }
 .iwb-settings-control :is(input[type="text"], input[type="number"], select):focus,
 .iwb-settings-field-control :is(input[type="text"], input[type="number"], select):focus {
-  border-color: var(--iwb-accent);
+  /* The host text fields focus to the business colour (settings-form
+     fields.module.css .input:focus-visible), not to the brand accent. */
+  border-color: var(--dsw-alias-state-business-primary, var(--iwb-accent));
 }
 .iwb-settings-control input[type="text"], .iwb-settings-field-control input[type="text"] { width: 300px; }
 .iwb-settings-control select, .iwb-settings-field-control select { width: 220px; padding-right: 26px; cursor: pointer; }
 .iwb-settings-control input[type="number"], .iwb-settings-field-control input[type="number"] {
   width: 72px; padding-right: 8px; text-align: center; font-variant-numeric: tabular-nums;
 }
-/* The boolean control is the switch of the General section: a dark pill track
-   with a full-size white knob that slides to the right when on. */
-/* The boolean control mirrors the General section switch: a light pill track
-   with a dark knob that sits on the right when on (the theme's label and base
-   colours invert correctly in the light theme). */
+/* The boolean control mirrors the host Switch primitive (ui-primitives
+   Switch.module.css): a 36x20 capsule track with a 16px circular thumb that
+   travels 16px. Track and thumb opt out of the host's global superellipse
+   with corner-shape: round, the way every host capsule does. The states are
+   the host's own aliases, so the switch follows the theme: off is a
+   border-l3 track with the theme's switch thumb, on is the brand track with
+   the on-brand label colour, and keyboard focus paints the host's standard
+   ring (ui-theme focus.css owns the width and the colour). */
 .iwb-settings-control input[type="checkbox"] {
-  appearance: none; -webkit-appearance: none; width: 40px; height: 22px; margin: 0; padding: 0;
-  border: 0; border-radius: 999px; background: var(--dsw-alias-label-primary, var(--iwb-fg));
-  position: relative; cursor: pointer; flex: 0 0 auto; overflow: hidden;
-  transition: background .15s ease;
+  appearance: none; -webkit-appearance: none; box-sizing: border-box;
+  width: 36px; height: 20px; margin: 0; padding: 2px;
+  border: 0; border-radius: 999px; corner-shape: round;
+  background: var(--dsw-alias-border-l3, var(--iwb-border-strong));
+  position: relative; cursor: pointer; flex: 0 0 auto;
+  transition: background var(--iwb-dur-fast, 120ms) ease;
+}
+.iwb-settings-control input[type="checkbox"]:checked {
+  background: var(--dsw-alias-brand-primary, var(--iwb-fg));
 }
 .iwb-settings-control input[type="checkbox"]::before {
-  content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
-  border-radius: 50%; background: var(--dsw-alias-bg-base, var(--iwb-bg));
-  transition: transform .15s ease;
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+  border-radius: 50%; corner-shape: round;
+  background: var(--dsw-alias-label-primary-foreground, var(--iwb-bg));
+  transition: transform var(--iwb-dur-fast, 120ms) ease;
 }
-.iwb-settings-control input[type="checkbox"]:checked::before { transform: translateX(18px); }
-.iwb-settings-control input[type="checkbox"]:focus-visible { outline: 2px solid var(--iwb-accent); outline-offset: 2px; }
+.iwb-settings-control input[type="checkbox"]:not(:checked)::before {
+  background: var(--dsw-alias-switch-thumb, var(--iwb-bg));
+}
+.iwb-settings-control input[type="checkbox"]:checked::before { transform: translateX(16px); }
+.iwb-settings-control input[type="checkbox"]:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, var(--iwb-accent)));
+  outline-offset: 2px;
+}
 .iwb-settings-number { display: inline-flex; align-items: center; gap: 8px; }
 .iwb-settings-number-unit { color: var(--dsw-alias-label-secondary, var(--iwb-muted)); font-size: 13px; }
 .iwb-settings-value { color: var(--iwb-muted); font-size: 13px; }
@@ -83260,6 +83277,28 @@ var CSS2 = `@font-face{font-family:'Inter';font-style:normal;font-weight:100 900
   .iwb-outline { box-shadow: var(--iwb-glass-edge), var(--iwb-glass-shadow); }
   .iwb-html-actions { box-shadow: var(--iwb-glass-edge), var(--iwb-glass-shadow); }
 }
+
+/* The host theme curves every element along superellipse(1.5) through a
+   universal selector, and its stylesheet contract requires every effectively
+   uncapped radius (a pill, a 50% circle) to pair corner-shape: round with its
+   border-radius in the owning sheet - a superellipse deforms a circle into a
+   squircle and squares off capsule ends, which is why the badges, dots and
+   chips read slightly squared next to the host's own. The settings switch
+   pairs its own above. */
+.iwb-badge,
+.iwb-tab .iwb-tab-dot,
+.iwb-tab .iwb-tab-dirty,
+.iwb-pdf-spinner,
+.iwb-bottom-tabs .iwb-dock-repo-dot,
+.iwb-status-dot,
+.iwb-group-header .iwb-count,
+.iwb-path-chip,
+.iwb-path-chip-clear,
+.iwb-compare-chip,
+.iwb-term-tab .iwb-term-dot,
+.iwb-project-repo-badge,
+.iwb-project-current-badge,
+.iwb-branch-chip { corner-shape: round; }
 `;
 
 // src/client/changes-review.js
