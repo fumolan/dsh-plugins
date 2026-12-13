@@ -20,9 +20,10 @@
  * - keyboard shortcuts: 1-9 build the first topics of the current domain,
  *   G opens the Game House, ? toggles the help card.
  *
- * The game list itself lives in the standalone 游戏小屋 site
- * (http://127.0.0.1:8899/, served by server.py with delete/rescan/trash), so
- * this panel only links there instead of keeping its own duplicate list. The
+ * The game list itself lives in the standalone 游戏小屋 site — public copy on
+ * GitHub Pages (https://fumolan.github.io/kid-quests-www/), LAN copy served by
+ * server.py (http://127.0.0.1:8899/, delete/rescan/trash APIs) — so this panel
+ * only links there instead of keeping its own duplicate list. The
  * ledger persists every change in this browser's localStorage, so the data
  * stays on this machine and survives sessions and restarts.
  */
@@ -42,7 +43,9 @@ window.__ModuleLoader__.load({
 
     const MINUTES_PER_STAR = 15;
     const DAILY_STAR_CAP = 2;
-    const GAMES_URL = 'http://127.0.0.1:8899/';
+    const GAMES_URL = 'http://127.0.0.1:8899/';   /* 本地服务 API：家长管理 / 评测数据 */
+    const GAMES_SITE_URL = 'https://fumolan.github.io/kid-quests-www/';  /* GitHub Pages 在线版 */
+    const GAMES_REPO_URL = 'https://github.com/fumolan/kid-quests-www';
     const GAMES_DIR = '/Users/llb/kid-quests-www';
 
     // The records the page must start with, before any local edits exist.
@@ -115,6 +118,8 @@ window.__ModuleLoader__.load({
       evalChallengeBusy: '⏳ 正在打开挑战会话…',
       evalChallengeOk: '✅ 挑战会话已就位，提示词已填好 —— 按回车开始生成《{name}》',
       gamesTitle: '游戏小屋',
+      gamesOnline: '☁️ 在线版',
+      gamesSource: '源码',
       gamesNote: '游戏列表由游戏小屋统一管理：添加、下架、回收站恢复都在那里操作。',
       gamesOpen: '🎮 打开游戏小屋（G）',
     };
@@ -187,6 +192,8 @@ window.__ModuleLoader__.load({
       gamesTitle: 'Game House',
       gamesNote: 'The game list is managed in the Game House: add, remove, and restore from trash there.',
       gamesOpen: '🎮 Open the Game House (G)',
+      gamesOnline: '☁️ Online',
+      gamesSource: 'source',
     };
 
     const CSS = `
@@ -227,6 +234,8 @@ window.__ModuleLoader__.load({
 .v87fx-note { margin: 0 0 12px; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }
 .v87fx-open { display: inline-block; height: 32px; line-height: 32px; padding: 0 14px; border-radius: 8px; background: var(--dsw-alias-brand-primary); color: var(--dsw-alias-bg-base); font-size: 13px; font-weight: 600; text-decoration: none; }
 .v87fx-open:hover { text-decoration: none; filter: brightness(1.08); }
+.v87fx-link { color: var(--dsw-alias-brand-primary); font-weight: 600; text-decoration: none; }
+.v87fx-link:hover { text-decoration: underline; }
 .v87fx-help-toggle { margin: 0; align-self: flex-start; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: transparent; color: var(--dsw-alias-label-secondary); font-size: 12px; cursor: pointer; font-family: inherit; }
 .v87fx-help-toggle:hover { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-border-l2); }
 .v87fx-help { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 20px; }
@@ -349,7 +358,7 @@ window.__ModuleLoader__.load({
         ? refs.map((g) => '- ' + g.file + '《' + g.title + '》（' + g.subject + '）')
         : ['（游戏库里这个领域还没有游戏：放心大胆设计，你就是这个领域的第一个开拓者。）'];
       return [
-        '请做一个单文件网页小游戏，保存到 ' + GAMES_DIR + '/ 目录。',
+        '请做一个单文件网页小游戏，保存到当前目录 ./（全部用相对路径，不要写绝对路径）。动笔前先把游戏库同步到最新：在当前目录执行 git pull；如果当前目录还不是这个仓库，先 git clone https://github.com/fumolan/kid-quests-www . 再操作。',
         '',
         '玩家：' + t_player(player) + (player === 'kid' ? '（3-5 岁幼儿）' : '（成人）'),
         '知识领域：' + domain.name + '（games.json 里 subject 记作「' + subject + '」）',
@@ -363,8 +372,9 @@ window.__ModuleLoader__.load({
         '1. 单个 .html 文件，命名格式 2026-MM-DD-<英文短横线名>.html（用今天的真实日期），不依赖任何外部资源，双击就能玩；',
       ], playerRequirements(player), [
         '5. 评测协议（必须遵守，评测系统靠它自动采集数据）：页面顶部放 <div class="round-tag" id="roundTag">第 X 关 / 共 Y 关</div> 并随进度实时更新；星星用 .stars-line 容器显示 ⭐；结束画面用 .end-msg（配 .end-emoji）；',
-        '6. 完成后把新条目按现有格式（file/title/emoji/subject:"' + subject + '"/date/desc/status:"untested"）追加到 ' + GAMES_DIR + '/games.json 的 games 数组末尾，并把 updated 改成当前时间；游戏小屋首页 index.html 每 30 秒自动刷新清单，保存后新卡片自动出现，不需要改 index.html；',
-        '7. 最后自查：在浏览器里跑一遍完整流程确认没有 JS 报错，然后简单告诉我玩法和试玩入口。',
+        '6. 完成后把新条目按现有格式（file/title/emoji/subject:"' + subject + '"/date/desc/status:"untested"）追加到 ./games.json 的 games 数组末尾，并把 updated 改成当前时间；游戏小屋首页 index.html 每 30 秒自动刷新清单，保存后新卡片自动出现，不需要改 index.html；',
+        '7. 最后自查：在浏览器里跑一遍完整流程确认没有 JS 报错，然后简单告诉我玩法和试玩入口；',
+        '8. 发布：git add -A && git commit -m "新增游戏" && git push，推送后 GitHub Pages 约 1 分钟内自动上线 https://fumolan.github.io/kid-quests-www/ ，本地 http://127.0.0.1:8899/ 也会同步出现。',
       ]).join('\n');
     }
 
@@ -391,7 +401,7 @@ window.__ModuleLoader__.load({
         : '2026-12-08-logic-pattern.html《思维闯关·找规律篇》')
         + (refs.length ? '、' + refs.map((g) => g.file + '《' + g.title + '》').join('、') : '');
       return [
-        '请做一个单文件网页小游戏，保存到 ' + GAMES_DIR + '/ 目录。',
+        '请做一个单文件网页小游戏，保存到当前目录 ./（全部用相对路径，不要写绝对路径）。动笔前先把游戏库同步到最新：在当前目录执行 git pull；如果当前目录还不是这个仓库，先 git clone https://github.com/fumolan/kid-quests-www . 再操作。',
         '',
         '玩家：' + t_player(player) + (isKid ? '（3-5 岁幼儿）' : '（成人）'),
         '主题：《' + s.subject + (isKid ? '进阶挑战》' : '成人级挑战》') + '—— 针对该玩家当前水平的"跳一跳够得着"挑战。',
@@ -404,8 +414,9 @@ window.__ModuleLoader__.load({
       ], playerRequirements(player), [
         '5. 评测协议（必须遵守，评测系统靠它自动采集数据）：顶部放 <div class="round-tag" id="roundTag">第 X 关 / 共 Y 关</div> 并随进度实时更新；星星用 .stars-line 容器显示 ⭐；结束画面用 .end-msg（配 .end-emoji）；',
         '6. 动笔前先读同目录的 ' + readList + '，保持一致的风格，并在此基础上设计进阶难度；',
-        '7. 完成后把新条目按现有格式（file/title/emoji/subject:"' + s.subject + '"/date/desc/status:"untested"）追加到 ' + GAMES_DIR + '/games.json 的 games 数组末尾，并把 updated 改成当前时间；游戏小屋首页 index.html 每 30 秒自动刷新，不需要改它；',
-        '8. 最后自查：在浏览器里跑一遍完整流程确认没有 JS 报错，然后简单告诉我玩法和试玩入口。',
+        '7. 完成后把新条目按现有格式（file/title/emoji/subject:"' + s.subject + '"/date/desc/status:"untested"）追加到 ./games.json 的 games 数组末尾，并把 updated 改成当前时间；游戏小屋首页 index.html 每 30 秒自动刷新，不需要改它；',
+        '8. 最后自查：在浏览器里跑一遍完整流程确认没有 JS 报错，然后简单告诉我玩法和试玩入口；',
+        '9. 发布：git add -A && git commit -m "新增挑战游戏" && git push，推送后 GitHub Pages 约 1 分钟内自动上线 https://fumolan.github.io/kid-quests-www/ ，本地 http://127.0.0.1:8899/ 也会同步出现。',
       ]).join('\n');
     }
 
@@ -681,7 +692,7 @@ window.__ModuleLoader__.load({
       const addStar = (who) => mutate((prev) => ({ ...prev, [who]: prev[who] + 1 }));
       const subStar = (who) => mutate((prev) => ({ ...prev, [who]: Math.max(0, prev[who] - 1) }));
 
-      const openGames = React.useCallback(() => { window.open(GAMES_URL, '_blank', 'noopener'); }, []);
+      const openGames = React.useCallback(() => { window.open(GAMES_SITE_URL, '_blank', 'noopener'); }, []);
 
       const [genPlayer, setGenPlayer] = React.useState('kid');
       const [domainKey, setDomainKey] = React.useState(DOMAINS[0].key);
@@ -866,7 +877,13 @@ window.__ModuleLoader__.load({
           h('section', { className: 'v87fx-card v87fx-games', style: secStyle('games') },
             h('h3', { className: 'v87fx-card-title' }, t('gamesTitle')),
             h('p', { className: 'v87fx-note' }, t('gamesNote')),
-            h('a', { className: 'v87fx-open', href: GAMES_URL, target: '_blank', rel: 'noreferrer noopener' }, t('gamesOpen')),
+            h('a', { className: 'v87fx-open', href: GAMES_SITE_URL, target: '_blank', rel: 'noreferrer noopener' }, t('gamesOpen')),
+            h('p', { className: 'v87fx-note', style: { margin: '10px 0 0' } },
+              t('gamesOnline') + ' ',
+              h('a', { className: 'v87fx-link', href: GAMES_SITE_URL, target: '_blank', rel: 'noreferrer noopener' }, 'fumolan.github.io/kid-quests-www'),
+              ' · ' + t('gamesSource') + ' ',
+              h('a', { className: 'v87fx-link', href: GAMES_REPO_URL, target: '_blank', rel: 'noreferrer noopener' }, 'github.com/fumolan/kid-quests-www'),
+            ),
             h('p', { className: 'v87fx-note', style: { margin: '12px 0 0' } }, t('gamesShortcut')),
           ),
         ),
