@@ -692,7 +692,7 @@ window.__ModuleLoader__.load({
       const addStar = (who) => mutate((prev) => ({ ...prev, [who]: prev[who] + 1 }));
       const subStar = (who) => mutate((prev) => ({ ...prev, [who]: Math.max(0, prev[who] - 1) }));
 
-      const openGames = React.useCallback(() => { window.open(GAMES_SITE_URL, '_blank', 'noopener'); }, []);
+      const openGames = React.useCallback(() => { window.open(GAMES_URL, '_blank', 'noopener'); }, []);
 
       const [genPlayer, setGenPlayer] = React.useState('kid');
       const [domainKey, setDomainKey] = React.useState(DOMAINS[0].key);
@@ -877,7 +877,7 @@ window.__ModuleLoader__.load({
           h('section', { className: 'v87fx-card v87fx-games', style: secStyle('games') },
             h('h3', { className: 'v87fx-card-title' }, t('gamesTitle')),
             h('p', { className: 'v87fx-note' }, t('gamesNote')),
-            h('a', { className: 'v87fx-open', href: GAMES_SITE_URL, target: '_blank', rel: 'noreferrer noopener' }, t('gamesOpen')),
+            h('a', { className: 'v87fx-open', href: GAMES_URL, target: '_blank', rel: 'noreferrer noopener' }, t('gamesOpen')),
             h('p', { className: 'v87fx-note', style: { margin: '10px 0 0' } },
               t('gamesOnline') + ' ',
               h('a', { className: 'v87fx-link', href: GAMES_SITE_URL, target: '_blank', rel: 'noreferrer noopener' }, 'fumolan.github.io/kid-quests-www'),
